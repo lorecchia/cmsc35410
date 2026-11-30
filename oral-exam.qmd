@@ -1,0 +1,48 @@
+---
+title: "Oral Exam"
+toc: false
+---
+
+<!--
+  INSTRUCTOR: after creating the Google Calendar appointment schedule, paste its
+  long booking-page link into data-booking-url below. Use the link that looks like
+  https://calendar.google.com/calendar/appointments/schedules/XXXX
+  (Share > Website embed > Inline, copy the src="..." value), not the short
+  calendar.app.google link: the short link redirects and won't load in the embed.
+  Until then the page shows "Sign-up opens soon".
+-->
+
+The oral exams take place **December 8–12**. Each exam takes **30 minutes** and is a conversation about your [final paper](projects.qmd#guidelines-for-the-final-paper): I will ask you questions about it to check your understanding.
+
+**Before you book**
+
+- Book **one** slot, using your UChicago email.
+- In the booking form, give the title of your paper.
+- The paper is due **Tuesday, December 8**, even if your slot is later in the week.
+- The location is in your booking confirmation.
+- To reschedule, cancel from the confirmation email and book a new slot. If no slot works for you, message me on Slack.
+
+## Book a slot
+
+```{=html}
+<div id="oral-exam-booking" data-booking-url="https://calendar.google.com/calendar/appointments/schedules/AcZssZ3xhPOhKzdApKTD3acExCk2x3XpzfD0rNWiXP52WnwsqF8sd08aplkK7piLvmeaPzp8yhCX6vHy?gv=true">
+  <p class="tbd">Sign-up opens soon.</p>
+</div>
+<script>
+(function () {
+  var box = document.getElementById("oral-exam-booking");
+  var url = (box.dataset.bookingUrl || "").trim();
+  if (!/^https:\/\//.test(url)) return;            // placeholder not filled in yet
+  var embed = url;
+  url = url.replace(/[?&]gv=true$/, "");            // full-page link for the button
+  if (embed.indexOf("calendar.google.com") !== -1 && embed.indexOf("gv=true") === -1) {
+    embed += (embed.indexOf("?") === -1 ? "?" : "&") + "gv=true";
+  }
+  box.innerHTML =
+    '<p><a class="btn btn-primary" href="' + url + '" target="_blank" rel="noopener">' +
+    'Open the booking page in a new tab</a></p>' +
+    '<iframe src="' + embed + '" style="border:0; width:100%; height:720px;" ' +
+    'title="Oral exam booking"></iframe>';
+})();
+</script>
+```
