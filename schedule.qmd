@@ -25,5 +25,7 @@ Tentative and updated as the quarter goes. Slides open in presentation mode (pre
 | 15 | 11/17 | Markov Processes in Continuous Space: Brownian Motion, Generators and Semigroups, Dirichlet Forms, Boundaries and Killing | [Slides](lectures/lecture15/lecture15.qmd) |  |  |
 | 16 | 11/19 | Langevin Dynamics and the Fokker–Planck Equation: Ornstein–Uhlenbeck, Poincaré for Log-Concave Measures |  |  |  |
 | 17 | 12/1 | Bakry–Émery Theory: Curvature, Log-Sobolev, and Mixing |  |  |  |
-| 18 | 12/3 | Manifold Learning: Laplacian Eigenmaps and Diffusion Maps |  |  |  |
+|  | 12/3 | **Final written exam** (during class time) |  |  |  |
+|  | 12/8 | **Final paper due** | [Guidelines](projects.qmd#guidelines-for-the-final-paper) |  |  |
+|  | 12/8–12/12 | **Oral exams** (30 min, on your paper) | [Sign up for a slot](oral-exam.qmd) |  |  |
 :::

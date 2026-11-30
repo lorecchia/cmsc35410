@@ -8,6 +8,28 @@ Possible course projects, grouped by lecture. Each one lists a type (**theory**,
 
 A good project produces one of the following: a clean proof of a result (new or not, but written in our language), a careful experiment that tests a theoretical prediction, or a self-contained exposition of a paper that goes beyond the lectures.
 
+## Guidelines for the final paper
+
+**Deliverable.** A paper of 10–20 pages, written in LaTeX. **Deadline: Tuesday, December 8.**
+
+**Content.** The paper should concisely explain
+
+- the problem,
+- previous work on it, and
+- the approach you took.
+
+A significant part of the paper should be devoted to the **new insights** you gained.
+
+**Use of AI.** You may use AI to help you draft the paper, but:
+
+- the paper should be very readable;
+- conceptual insights and intuition should be emphasized: the motivation for each theorem or experiment should be clearly stated *before* it;
+- the structure should be linear and clearly explained;
+- examples should be added when helpful;
+- proofs and mathematical steps should be easy for a human to follow.
+
+**Evaluation.** I will personally read each paper and evaluate it on these terms. Oral exams take place December 8–12; during yours, I will ask you questions about your paper to check your understanding. [Sign up for a slot here](oral-exam.qmd).
+
 ## Lecture 8: Spectral clustering and eigenvector perturbation
 
 Notation follows the [Lecture 8 slides](lectures/lecture08/lecture8.qmd) and the [Davis–Kahan note](notes/davis-kahan.qmd): $P=D^{-1}A$, $\ \ell^2(D)$, planted clusters $S_1,\dots,S_k$, ideal walk $P_0$ (cut edges turned into self-loops), $\ \delta_0$ the ideal gap, $\ \Phi(S_j)$ the conductance of cluster $j$.
