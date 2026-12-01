@@ -1,0 +1,291 @@
+---
+title: "Lecture 16 · Langevin Dynamics and Bakry–Émery Theory"
+subtitle: "Fokker–Planck, Ornstein–Uhlenbeck and Hermite polynomials,<br>and curvature as a certificate for Poincaré and log-Sobolev"
+author: "CMSC 35410 · Spectral Methods for Machine Learning and Network Analysis"
+format:
+  revealjs:
+    slide-number: c/t
+    css: lecture16.css
+    include-after-body: preview-restore.html
+    html-math-method: mathjax
+    transition: none
+    hash: true
+    hash-type: number
+    preview-links: auto
+    scrollable: true
+---
+
+## Where we are
+
+From Lecture 15, **Langevin dynamics** with potential $U$ ($Z=\int e^{-U}<\infty$):
+$$dX_t=-\nabla U(X_t)\,dt+\sqrt2\,dW_t,\qquad\mathcal Af=\Delta f-\nabla U\cdot\nabla f,\qquad\pi=e^{-U}/Z .$$
+
+- $\mathcal A$ is **self-adjoint in $L^2(\pi)$**, with $\ \Gamma(f)=|\nabla f|^2$ and $\ \mathcal E(f,f)=\int|\nabla f|^2\,d\pi$.
+- So all of Lectures 3–4 and 13 apply: Poincaré gives $\chi^2$ decay, (M)LSI gives entropy decay.
+
+::: {.idea}
+**Today's question:** how fast does Langevin mix, i.e. what are $\lambda$ and $\alpha$ for $\pi\propto e^{-U}$? On graphs we needed paths, Cheeger or tensorization. For diffusions there is a **local** certificate: **curvature**, $\nabla^2U\succeq\kappa I$.
+:::
+
+::: notes
+~2 min. This is the last lecture before Thursday's in-class exam. Normalization as in Lecture 15: generator Δ, dX = √2 dW.
+:::
+
+## Plan
+
+- **§1 Fokker–Planck.** The forward equation, entropy dissipation, the gradient-flow picture.
+- **§2 Ornstein–Uhlenbeck, solved.** Hermite polynomials; sharp Gaussian Poincaré and LSI.
+- **§3 Bakry–Émery.** $\Gamma_2$ and Bochner's formula; curvature $\Rightarrow$ gradient bounds $\Rightarrow$ Poincaré and LSI $\Rightarrow$ mixing.
+- **§4 Beyond convexity.** Metastability, sampling, diffusion models (two slides).
+
+::: notes
+~1 min. Timing: §1 ~12 min, §2 ~12 min, §3 ~30 min, §4 ~10 min, closing ~8 min (course recap).
+:::
+
+# §1 · Fokker–Planck {background-color="#1c1b19"}
+
+## The forward equation
+
+The law $\rho_t$ of $X_t$ evolves by $\mathcal A^*$, the adjoint in $L^2(dx)$ (Lecture 15, "two actions"):
+$$\partial_t\rho=\nabla\cdot(\rho\,\nabla U)+\Delta\rho=\nabla\cdot\Big(\rho\,\nabla\log\frac\rho\pi\Big).$$
+
+- **Stationary:** $\rho=\pi$ makes the flux $\rho\nabla\log(\rho/\pi)$ vanish identically (**detailed balance**, the continuum $\pi_xP(x,y)=\pi_yP(y,x)$).
+- **Density relative to $\pi$:** with $h_t=\rho_t/\pi$,
+$$\partial_th_t=\Delta h_t-\nabla U\cdot\nabla h_t=\mathcal Ah_t .$$
+  Densities evolve **like functions**, because $\mathcal A$ is self-adjoint in $L^2(\pi)$ (Lecture 2, §2.4).
+
+::: notes
+~4 min. Check: A*ρ = Δρ + ∇·(ρ∇U) (integrate ∫ g(−∇U·∇f) by parts against ρ). Substituting ρ = hπ with ∇π = −π∇U: ∇·(hπ∇U) + Δ(hπ) = ∇·(π∇h) = π(Δh − ∇U·∇h). The second form of the equation shows the flux is −ρ∇log(ρ/π): mass flows down the gradient of the log-density ratio.
+:::
+
+## Entropy dissipation and the gradient-flow picture
+
+Along Fokker–Planck (Lecture 4's computation, now with $\Gamma=|\nabla\cdot|^2$):
+$$\frac d{dt}D(\rho_t\Vert\pi)=-\mathcal E(h_t,\log h_t)=-\int\frac{|\nabla h_t|^2}{h_t}\,d\pi=-4\int|\nabla\sqrt{h_t}|^2\,d\pi .$$
+
+- The right side is the **relative Fisher information** $I(\rho_t\Vert\pi)$. The last equality is the **chain rule**, which is why $\rho_0=4\alpha$ exactly for diffusions (Lecture 13).
+- **LSI with constant $\alpha$** $\iff$ $\ D\le\frac1{4\alpha}I$ $\iff$ $\ D(\rho_t\Vert\pi)\le e^{-4\alpha t}D(\rho_0\Vert\pi)$.
+
+::: {.idea}
+**Gradient flow (stated).** Fokker–Planck is the gradient flow of $D(\cdot\Vert\pi)$ in the **Wasserstein-2** geometry on probability measures (Jordan–Kinderlehrer–Otto 1998). Compare Lecture 2 notes §4.1: the heat flow on a graph is the gradient flow of the energy in the $\chi^2$ geometry. Same dynamics, two geometries.
+:::
+
+::: notes
+~4 min. The Fisher information is the squared Wasserstein gradient of KL: ‖∇log(ρ/π)‖²_{L²(ρ)}. JKO: ρ_{k+1} = argmin_ρ {D(ρ‖π) + W₂²(ρ, ρ_k)/(2τ)} converges to Fokker–Planck; the graph analogue of Lecture 2 (implicit Euler in χ²) gives the heat flow. Strong convexity of KL along W₂ geodesics is exactly ∇²U ⪰ κ (displacement convexity, McCann, Otto–Villani): the geometric reason Bakry–Émery works.
+:::
+
+# §2 · Ornstein–Uhlenbeck, solved {background-color="#1c1b19"}
+
+## Hermite polynomials
+
+$U=\frac{x^2}2$, $\ \pi=\gamma=N(0,1)$, $\ \mathcal Af=f''-xf'$. The **Hermite polynomials** $He_0=1$, $He_1=x$, $He_2=x^2-1$, $He_3=x^3-3x$, ..., $He_{k+1}=xHe_k-He_k'$, satisfy
+$$\mathcal A\,He_k=-k\,He_k,\qquad\mathbb E_\gamma[He_jHe_k]=k!\,\delta_{jk}.$$
+
+- $\{He_k/\sqrt{k!}\}$ is an **orthonormal basis** of $L^2(\gamma)$: the spectrum of $-\mathcal A$ is $\{0,1,2,\dots\}$, **gap $\lambda=1$**.
+- **Mehler's formula:** $\ P_tf(x)=\mathbb E\,f\big(e^{-t}x+\sqrt{1-e^{-2t}}\,Z\big)$, $\ Z\sim N(0,1)$, and $P_tHe_k=e^{-kt}He_k$.
+- **$d$ dimensions:** products $He_{k_1}(x_1)\cdots He_{k_d}(x_d)$, eigenvalue $-(k_1+\dots+k_d)$. Gap still $1$: **dimension-free** (tensorization, Lecture 13).
+- **Ground-state transform:** $\psi=f\,e^{-x^2/4}$ turns $-\mathcal A$ into the **harmonic oscillator** $-\frac{d^2}{dx^2}+\frac{x^2}4-\frac12$, a Schrödinger operator with potential $\frac{x^2}4$ (Feynman–Kac, Lecture 15). Its eigenfunctions are the Hermite functions.
+
+::: notes
+~5 min. Lecture 15 found x and x² − 1 with eigenvalues −1, −2 using Itô; the recursion generates the rest. Mehler is the Itô solution X_t = e^{−t}x + √(1 − e^{−2t}) Z from Lecture 15. The Hermite polynomials are orthogonal because 𝒜 is self-adjoint in L²(γ) with distinct eigenvalues, and complete because polynomials are dense in L²(γ). The collocation script for today checks the spectrum numerically: 0, 1, 2, 3.
+:::
+
+## Sharp Gaussian inequalities
+
+Expand $f=\sum_kc_k\,He_k/\sqrt{k!}$:
+$$\operatorname{Var}_\gamma f=\sum_{k\ge1}c_k^2,\qquad\mathcal E(f,f)=\mathbb E_\gamma|f'|^2=\sum_{k\ge1}k\,c_k^2 .$$
+
+- **Gaussian Poincaré:** $\ \operatorname{Var}_\gamma f\le\mathbb E_\gamma|\nabla f|^2$, equality iff $f$ is affine. $\lambda=1$.
+- **Gaussian LSI** (Gross 1975, Lecture 13 via the CLT): $\ \operatorname{Ent}_\gamma(f^2)\le2\,\mathbb E_\gamma|\nabla f|^2$, i.e. $\alpha=\frac12=\frac\lambda2$, equality for $f=e^{a\cdot x}$.
+- Both hold in **every dimension with the same constant**.
+- **Consequences:** Gaussian concentration for Lipschitz $F$ (Herbst, Lecture 13): $\ \gamma\big(F\ge\mathbb EF+r\big)\le e^{-r^2/2}$; Langevin toward $N(0,I)$: $\ D(\rho_t\Vert\gamma)\le e^{-2t}D(\rho_0\Vert\gamma)$.
+
+::: {.idea}
+**Question for §3:** OU's constants come from an explicit eigenbasis. What property of $U=\frac{|x|^2}2$ is really responsible, so that we can get bounds for $e^{-U}$ with no explicit spectrum?
+:::
+
+::: notes
+~4 min. 𝓔(He_k/√k!) = E(He_k')²/k! = k (He_k' = k He_{k−1}). Herbst for diffusions: apply Ent(f²) ≤ 2E|∇f|² to f = e^{sF/2} with |∇F| ≤ 1 (chain rule: |∇f|² = (s²/4)|∇F|² f²); this gives E e^{s(F − EF)} ≤ e^{s²/2}, hence the tail e^{−r²/2}, sharp for linear F. Entropy decay: d/dt D = −I ≤ −4α D = −2D.
+:::
+
+# §3 · Bakry–Émery {background-color="#1c1b19"}
+
+## $\Gamma_2$ and Bochner's formula
+
+Iterate the carré du champ (Lecture 15):
+$$\Gamma(f)=\tfrac12\big(\mathcal A(f^2)-2f\mathcal Af\big),\qquad\Gamma_2(f)=\tfrac12\big(\mathcal A\,\Gamma(f)-2\,\Gamma(f,\mathcal Af)\big).$$
+
+::: {.thm}
+**Bochner's formula** for $\mathcal A=\Delta-\nabla U\cdot\nabla$:
+$$\Gamma_2(f)=\|\nabla^2f\|_{HS}^2+\nabla f^\top\,\nabla^2U\,\nabla f .$$
+:::
+
+::: {.defn}
+**Curvature–dimension condition** $\mathrm{CD}(\kappa,\infty)$: $\ \Gamma_2(f)\ge\kappa\,\Gamma(f)$ for all $f$. For Langevin: $\ \mathrm{CD}(\kappa,\infty)\iff\nabla^2U\succeq\kappa I$ (**$\kappa$-strongly log-concave** $\pi$).
+:::
+
+- $\Leftarrow$: drop $\|\nabla^2f\|^2\ge0$. $\ \Rightarrow$: test on linear $f$ ($\nabla^2f=0$).
+- On a Riemannian manifold, $\Gamma_2$ picks up $\mathrm{Ric}(\nabla f,\nabla f)$: hence "curvature". $\nabla^2U$ acts as extra Ricci curvature.
+
+::: notes
+~6 min. Derivation (do it on the board, it is three lines): ½Δ|∇f|² = ‖∇²f‖² + ∇f·∇Δf; −½∇U·∇|∇f|² = −∇²f(∇f, ∇U); ∇f·∇(𝒜f) = ∇f·∇Δf − ∇f·∇²U∇f − ∇²f(∇f, ∇U). Subtract: the third-derivative terms and the ∇²f(∇f,∇U) terms cancel. OU: ∇²U = I, κ = 1. Gaussian N(0,Σ): ∇²U = Σ^{-1}, κ = 1/λ_max(Σ).
+:::
+
+## The Bakry–Émery theorem
+
+::: {.thm}
+**Theorem** (Bakry–Émery 1985). If $\nabla^2U\succeq\kappa I$ with $\kappa>0$, then for $\pi\propto e^{-U}$ and its Langevin semigroup $P_t$:
+
+1. **gradient bound:** $\ |\nabla P_tf|\le e^{-\kappa t}\,P_t|\nabla f|$;
+2. **Poincaré:** $\ \operatorname{Var}_\pi f\le\frac1\kappa\int|\nabla f|^2\,d\pi$, i.e. $\lambda\ge\kappa$;
+3. **log-Sobolev:** $\ \operatorname{Ent}_\pi(f^2)\le\frac2\kappa\int|\nabla f|^2\,d\pi$, i.e. $\alpha\ge\frac\kappa2$;
+4. **mixing:** $\ D(\rho_t\Vert\pi)\le e^{-2\kappa t}D(\rho_0\Vert\pi)$ and $\ \chi^2(\rho_t\Vert\pi)\le e^{-2\kappa t}\chi^2(\rho_0\Vert\pi)$.
+:::
+
+- **Local $\Rightarrow$ global:** a pointwise condition on the Hessian gives global functional inequalities, with no paths, no cuts, no explicit spectrum.
+- **Sharp** for OU ($\kappa=1$: $\lambda=1$, $\alpha=\frac12$) and for every Gaussian.
+- **Stable under products** ($\nabla^2U$ block-diagonal) and **dimension-free**.
+
+::: notes
+~4 min. (4) follows from (3) via ρ₀ = 4α ≥ 2κ for diffusions, and from (2) via χ² decay at rate 2λ (Lecture 3). For the non-Gaussian U = x²/2 + x⁴/4 (κ = 1) the collocation script gives λ = 2.07 ≥ 1: the bound holds but is not tight away from Gaussians.
+:::
+
+## Proof of (1): interpolate along the semigroup
+
+Fix $t$ and $f$, and let $g_s=P_{t-s}f$. Define
+$$\Phi(s)=P_s\big(\Gamma(g_s)\big),\qquad s\in[0,t],\qquad\Phi(0)=\Gamma(P_tf),\quad\Phi(t)=P_t\Gamma(f).$$
+
+Using $\partial_sP_s=\mathcal AP_s$ and $\partial_sg_s=-\mathcal Ag_s$:
+$$\Phi'(s)=P_s\big(\mathcal A\Gamma(g_s)-2\Gamma(g_s,\mathcal Ag_s)\big)=2P_s\Gamma_2(g_s)\ \ge\ 2\kappa\,P_s\Gamma(g_s)=2\kappa\,\Phi(s).$$
+
+So $\Phi(t)\ge e^{2\kappa t}\Phi(0)$:
+$$\Gamma(P_tf)\ \le\ e^{-2\kappa t}\,P_t\Gamma(f),\qquad\text{i.e.}\qquad|\nabla P_tf|^2\le e^{-2\kappa t}P_t|\nabla f|^2 .$$
+
+- The stronger form $|\nabla P_tf|\le e^{-\kappa t}P_t|\nabla f|$ (no square inside) also follows from $\mathrm{CD}(\kappa,\infty)$ for diffusions, by applying the same argument to $\sqrt{\Gamma(g_s)+\epsilon}$ and using $\Gamma_2(f)\ge\kappa\Gamma(f)+\frac{\Gamma(\Gamma(f))}{4\Gamma(f)}$.
+- **Picture:** under positive curvature, the semigroup **contracts gradients**. Two copies of Langevin driven by the same noise approach at rate $e^{-\kappa t}$ (synchronous coupling: $d(X_t-Y_t)=-(\nabla U(X_t)-\nabla U(Y_t))\,dt$).
+
+::: notes
+~7 min. This is the key computation of the lecture. The positivity of P_s is used in the inequality step: Γ₂ ≥ κΓ pointwise implies P_sΓ₂ ≥ κP_sΓ. The coupling picture: with ∇²U ⪰ κ, ⟨∇U(x) − ∇U(y), x − y⟩ ≥ κ|x − y|², so |X_t − Y_t| ≤ e^{−κt}|x − y|: contraction in W₂ (and W_∞) at rate κ, which is the transport-side statement of the same theorem.
+:::
+
+## Proofs of (2) and (3)
+
+**Poincaré.** $\ \frac d{dt}\int(P_tf)^2d\pi=-2\,\mathcal E(P_tf)$ and $P_tf\to\int f\,d\pi$, so
+$$\operatorname{Var}_\pi f=2\int_0^\infty\mathcal E(P_tf)\,dt\le2\int_0^\infty e^{-2\kappa t}\,\mathcal E(f)\,dt=\frac{\mathcal E(f)}\kappa ,$$
+using (1) integrated against $\pi$: $\ \mathcal E(P_tf)=\int\Gamma(P_tf)\,d\pi\le e^{-2\kappa t}\int P_t\Gamma(f)\,d\pi=e^{-2\kappa t}\mathcal E(f)$ (stationarity).
+
+. . .
+
+**Log-Sobolev.** For $f>0$: $\ \frac d{dt}\operatorname{Ent}_\pi(P_tf)=-I(P_tf)$ with $I(g)=\int\frac{\Gamma(g)}g\,d\pi$, so $\operatorname{Ent}_\pi f=\int_0^\infty I(P_tf)\,dt$. The strong gradient bound and Cauchy–Schwarz, $\big(P_t|\nabla f|\big)^2\le P_t\frac{|\nabla f|^2}f\cdot P_tf$, give
+$$\frac{\Gamma(P_tf)}{P_tf}\le e^{-2\kappa t}P_t\Big(\frac{\Gamma(f)}f\Big)\ \Longrightarrow\ I(P_tf)\le e^{-2\kappa t}I(f)\ \Longrightarrow\ \operatorname{Ent}_\pi f\le\frac{I(f)}{2\kappa}.$$
+With $f=g^2$, $I(g^2)=4\int|\nabla g|^2d\pi$: $\ \operatorname{Ent}_\pi(g^2)\le\frac2\kappa\int|\nabla g|^2d\pi$. $\square$
+
+::: notes
+~6 min. Same template twice: write the functional (variance, entropy) as the time integral of its dissipation (energy, Fisher information), and show the dissipation decays exponentially by the gradient bound. This is the "semigroup method"; compare the graph proofs of Lectures 3–4, which needed the spectral gap as input. Here the input is local curvature.
+:::
+
+## What curvature buys, and what it doesn't
+
+- **Bayesian posteriors:** $U(\theta)=\text{loss}(\theta)+\frac{|\theta|^2}{2\tau^2}$ with convex loss has $\kappa\ge\tau^{-2}$: Poincaré and LSI with constants **independent of the dimension and the data**.
+- **Gaussians:** $N(\mu,\Sigma)$ has $\kappa=1/\lambda_{\max}(\Sigma)$, and $\lambda=\kappa$ exactly.
+- **Mixing:** from $\rho_0$, Langevin reaches $D\le\varepsilon$ after $\ t\approx\frac1{2\kappa}\log\frac{D(\rho_0\Vert\pi)}\varepsilon$: logarithmic in the initial KL (for a Gaussian start, about $\frac d2\log\frac L\kappa$ with $L$ the smoothness of $U$), as with log-Sobolev on the hypercube.
+- **Graphs:** $\Gamma_2$ makes sense for $\mathcal A=P-I$, but without the chain rule $\mathrm{CD}(\kappa,\infty)$ gives Poincaré, not (M)LSI. Discrete curvatures that recover more: Ollivier (coupling), Erbar–Maas (entropic, gives MLSI).
+
+::: {.warn}
+**Curvature is sufficient, not necessary.** It fails for non-convex $U$, where the gap can be **exponentially small**: next section.
+:::
+
+::: notes
+~4 min. Hypercube: Ollivier curvature 2/d for the walk that flips a uniform coordinate at rate 1, consistent with ρ₀ = 4/d from Lecture 13 up to constants. Keep the graph bullet to one sentence.
+:::
+
+# §4 · Beyond convexity {background-color="#1c1b19"}
+
+## Metastability
+
+![Double well $U=a(x^2-1)^2$. Left: $\pi\propto e^{-U}$. Right: the spectral gap, computed by Chebyshev collocation of the ground-state-transformed generator (Lecture 14), against the Eyring–Kramers formula.](figures/doublewell.svg){.nostretch fig-align="center" width="100%" fig-alt="Left: bimodal densities that sharpen at x = plus and minus 1 as a grows. Right: log-scale plot of the gap decreasing exponentially in a, with collocation dots on the Eyring–Kramers curve."}
+
+- **Eyring–Kramers:** $\ \lambda\approx\frac{\sqrt{U''(\pm1)\,|U''(0)|}}\pi\,e^{-\Delta U}=\frac{4\sqrt2\,a}\pi\,e^{-a}$: exponentially slow hopping over the barrier. The continuum **bottleneck** (Cheeger, Lecture 6).
+- **Perturbation** (Holley–Stroock): $U=U_0+V$ with $U_0$ $\kappa$-convex keeps $\lambda,\alpha\gtrsim\kappa\,e^{-\operatorname{osc}V}$.
+- **Merely log-concave** ($\kappa=0$): a Poincaré inequality still holds; its optimal constant is the **KLS conjecture** (Klartag 2023: within $\log d$ for isotropic log-concave measures).
+
+::: notes
+~4 min. Numbers from scripts/make_figures.py: gap/EK ratio 0.93, 0.90, 0.92, 0.93, 0.95 for a = 2, 3.5, 5, 6.5, 8 (the formula is asymptotic in a). Spectrum computed for the Schrödinger form −ψ'' + (U'²/4 − U''/2)ψ, Chebyshev collocation on [−2.6, 2.6], N = 160; the same script reproduces OU's spectrum 0, 1, 2, 3 and κ = 4 for N(0, ¼).
+:::
+
+## Sampling, and diffusion models
+
+- **Unadjusted Langevin algorithm** $X_{k+1}=X_k-\eta\nabla U(X_k)+\sqrt{2\eta}\,\xi_k$: converges to a biased stationary law, with bias $\to0$ as $\eta\to0$. Analyses combine strong convexity (Dalalyan; Durmus–Moulines) or an LSI (Vempala–Wibisono) with discretization error: polynomial in $d$, $L/\kappa$, $1/\varepsilon$. **MALA** adds a Metropolis step and removes the bias.
+- **Score-based diffusion models** (Song et al. 2021): **noise** data with OU, $dX=-X\,dt+\sqrt2\,dW$, which forgets the data at rate $1$ (§2). **Generate** by running the time reversal
+$$dY_s=\big(Y_s+2\nabla\log\rho_{T-s}(Y_s)\big)\,ds+\sqrt2\,dB_s,$$
+  with the **score** $\nabla\log\rho_t$ learned by a neural network.
+- The forward process mixes fast because OU has curvature $1$; the reverse process needs only the scores.
+
+::: notes
+~4 min. Time reversal (Anderson 1982): for dX = b dt + σ dW with density ρ_t, the reversed process has drift −b + σσᵀ∇log ρ = x + 2∇log ρ here. DDPM (Ho–Jain–Abbeel 2020) is a discretization. Keep it to the formulas: the point is that the exponential mixing of OU (Hermite, gap 1) is what makes the noising step work.
+:::
+
+## The course in one slide
+
+| | graphs (Lectures 1–13) | continuum (Lectures 14–16) |
+|:--|:--|:--|
+| operator | $L$, $L_{rw}=I-P$ | $-\Delta$, Sturm–Liouville, $-\mathcal A=-\Delta+\nabla U\cdot\nabla$ |
+| dynamics | walk, heat kernel $e^{-tL_{rw}}$ | Brownian motion, Langevin, $e^{t\mathcal A}$ |
+| quadratic form | $\mathcal E(f)=\frac12\sum\pi_xP(x,y)(f_x-f_y)^2$ | $\int|\nabla f|^2d\pi$ |
+| gap certificates | test functions, canonical paths, Cheeger | curvature (Bakry–Émery), Hermite |
+| entropy | LSI via tensorization (hypercube) | LSI via curvature (Gaussian, log-concave) |
+| bottlenecks | sparse cuts, whiskers; $\frac{\Phi^2}2\le\lambda\le2\Phi$ | barriers, $\lambda\approx e^{-\Delta U}$ |
+| computation | solvers, sparsifiers, MMWU | collocation, Langevin sampling |
+
+::: notes
+~3 min. A recap for Thursday's exam: the same three questions (what is the operator, what is its quadratic form, what certifies its gap or LSI) organize every lecture.
+:::
+
+## Takeaways
+
+1. **Fokker–Planck** is the forward equation; relative to $\pi$, densities evolve by $\mathcal A$, and KL dissipates at the rate of the Fisher information. It is the Wasserstein gradient flow of KL.
+2. **Ornstein–Uhlenbeck** is diagonalized by Hermite polynomials: gap $1$, $\alpha=\frac12$, in every dimension.
+3. **Bakry–Émery:** $\Gamma_2=\|\nabla^2f\|^2+\nabla f^\top\nabla^2U\nabla f$, so $\nabla^2U\succeq\kappa I$ gives gradient contraction, Poincaré ($\lambda\ge\kappa$), LSI ($\alpha\ge\frac\kappa2$) and KL decay at rate $2\kappa$. Local curvature certifies global mixing.
+4. **Without convexity**, gaps can be exponentially small (Eyring–Kramers): the continuum bottleneck.
+5. Langevin is the engine of **sampling** and, through OU and time reversal, of **diffusion models**.
+
+## Discussion questions
+
+1. Derive Bochner's formula for $\mathcal A=\Delta-\nabla U\cdot\nabla$. Where exactly does the chain rule enter?
+2. For $N(0,\Sigma)$, find the eigenfunctions of $\mathcal A$ and check that $\lambda=1/\lambda_{\max}(\Sigma)$.
+3. Show that $\mathrm{CD}(\kappa,\infty)$ for $\mathcal A=P-I$ on the hypercube holds with $\kappa\propto\frac1d$. What does Bakry–Émery then give, and what does it miss compared with Lecture 13?
+4. For the double well, find a test function showing $\lambda\lesssim e^{-a}$ up to polynomial factors. (Hint: Lecture 5.)
+5. Why does the time reversal of OU need the score of $\rho_t$ and not just of the data distribution?
+
+## References
+
+<div class="small">
+
+- **D. Bakry, M. Émery.** Diffusions hypercontractives. *Séminaire de Probabilités XIX*, 1985. · **D. Bakry, I. Gentil, M. Ledoux.** *Analysis and Geometry of Markov Diffusion Operators.* Springer, 2014 (Chs. 1–5).
+- G. A. Pavliotis. *Stochastic Processes and Applications.* Springer, 2014 (Ch. 4: Fokker–Planck, OU, Hermite).
+- R. Jordan, D. Kinderlehrer, F. Otto. The variational formulation of the Fokker–Planck equation. *SIAM J. Math. Anal.* 1998.
+- R. Holley, D. Stroock. Logarithmic Sobolev inequalities and stochastic Ising models. *J. Stat. Phys.* 1987. · A. Bovier, F. den Hollander. *Metastability.* Springer, 2015 (Eyring–Kramers).
+- B. Klartag. Logarithmic bounds for isoperimetry and slices of convex sets. *Ars Inveniendi Analytica* 2023.
+- A. Dalalyan. Theoretical guarantees for approximate sampling from smooth and log-concave densities. *JRSS B* 2017. · A. Durmus, É. Moulines. Nonasymptotic convergence analysis for the unadjusted Langevin algorithm. *Ann. Appl. Probab.* 2017. · S. Vempala, A. Wibisono. Rapid convergence of the unadjusted Langevin algorithm: isoperimetry suffices. *NeurIPS* 2019.
+- Y. Song, J. Sohl-Dickstein, D. P. Kingma, A. Kumar, S. Ermon, B. Poole. Score-based generative modeling through stochastic differential equations. *ICLR* 2021. · B. D. O. Anderson. Reverse-time diffusion equation models. *Stoch. Proc. Appl.* 1982.
+
+</div>
+
+<p class="tiny muted">Reading: Bakry–Gentil–Ledoux Chs. 1, 4–5; Pavliotis Ch. 4.</p>
+
+# Appendix: definitions for the board {background-color="#1c1b19"}
+
+## Definitions {.smaller}
+
+| Object | Definition |
+|:--|:--|
+| Langevin | $dX=-\nabla U\,dt+\sqrt2\,dW$; $\ \mathcal Af=\Delta f-\nabla U\cdot\nabla f$; $\ \pi\propto e^{-U}$ |
+| Fokker–Planck | $\partial_t\rho=\nabla\cdot(\rho\nabla\log\frac\rho\pi)$; $\ h=\rho/\pi$: $\partial_th=\mathcal Ah$ |
+| Fisher information | $I(\rho\Vert\pi)=\int\frac{|\nabla h|^2}h\,d\pi=4\int|\nabla\sqrt h|^2d\pi$; $\ \frac d{dt}D=-I$ |
+| Hermite | $\mathcal AHe_k=-kHe_k$ for $\mathcal Af=f''-xf'$; $\ \mathbb E_\gamma He_jHe_k=k!\,\delta_{jk}$ |
+| Gaussian inequalities | $\operatorname{Var}_\gamma f\le\mathbb E|\nabla f|^2$; $\ \operatorname{Ent}_\gamma(f^2)\le2\,\mathbb E|\nabla f|^2$ |
+| $\Gamma_2$, Bochner | $\Gamma_2(f)=\frac12(\mathcal A\Gamma(f)-2\Gamma(f,\mathcal Af))=\|\nabla^2f\|^2+\nabla f^\top\nabla^2U\nabla f$ |
+| $\mathrm{CD}(\kappa,\infty)$ | $\Gamma_2\ge\kappa\Gamma$ $\iff$ $\nabla^2U\succeq\kappa I$ |
+| Bakry–Émery | $|\nabla P_tf|\le e^{-\kappa t}P_t|\nabla f|$; $\ \lambda\ge\kappa$; $\ \alpha\ge\frac\kappa2$; $\ D_t\le e^{-2\kappa t}D_0$ |
+| Eyring–Kramers (1-D) | $\lambda\approx\frac{\sqrt{U''(\min)|U''(\text{saddle})|}}\pi e^{-\Delta U}$ (symmetric double well) |
+| time reversal | $dY=(Y+2\nabla\log\rho_{T-s}(Y))ds+\sqrt2\,dB$ for OU noising |

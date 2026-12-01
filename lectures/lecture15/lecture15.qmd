@@ -162,13 +162,14 @@ As on graphs (Lecture 2, §2): the process acts on **functions** and on **measur
 For the SDE $\ dX_t=b(X_t)\,dt+\sigma(X_t)\,dW_t$, Itô's formula gives the generator
 $$\mathcal Af=b\cdot\nabla f+\tfrac12\operatorname{tr}\big(\sigma\sigma^\top\nabla^2f\big).$$
 
+- **Why:** take $\mathbb E_x$ in Itô's formula. The $dW$ integral has mean zero (non-anticipating integrand, independent mean-zero increments), so $\ \frac{P_tf(x)-f(x)}t=\frac1t\,\mathbb E_x\!\int_0^t\mathcal Af(X_s)\,ds\to\mathcal Af(x)$.
 - **Drift** $b$: first-order term (transport). **Diffusion matrix** $a=\sigma\sigma^\top$: second-order term.
 - With $\sigma=\sqrt2\,I$: $\ \mathcal Af=\Delta f+b\cdot\nabla f$. **Langevin:** $\ \mathcal Af=\Delta f-\nabla U\cdot\nabla f$. OU: $\ f''-xf'$; double well: $\ f''-4x(x^2-1)f'$.
 - **Graph analogue:** $\mathcal A=P-I$, i.e. $\mathcal Af(x)=\sum_yP(x,y)\big(f(y)-f(x)\big)$: the average change of $f$ over one jump.
 - **Local vs. non-local:** diffusion generators are **differential operators** (paths are continuous); graph generators average over neighbours (paths jump). Both are **Markov generators**: $\mathcal A1=0$ and the **maximum principle** ($f$ maximal at $x$ $\Rightarrow$ $\mathcal Af(x)\le0$).
 
 ::: notes
-~3 min. Maximum principle: at a maximum, ∇f = 0 and ∇²f ⪯ 0, so tr(a ∇²f) ≤ 0; on a graph, every term f(y) − f(x) ≤ 0. It is what makes P_t positivity-preserving (P_t f ≥ 0 if f ≥ 0) and a contraction in sup norm.
+~3 min. Why the dW term drops: in the left-endpoint sums Σ g(X_{t_k}) ΔW_k, g(X_{t_k}) is F_{t_k}-measurable and ΔW_k is independent of F_{t_k} with mean 0, so each term has mean 0 (true martingale if E∫|σᵀ∇f|² ds < ∞, e.g. f ∈ C_c²). Pathwise the noise term is the larger one (size √t vs t); it disappears only after averaging. The limit uses path continuity and continuity of Af. Maximum principle: at a maximum, ∇f = 0 and ∇²f ⪯ 0, so tr(a ∇²f) ≤ 0; on a graph, every term f(y) − f(x) ≤ 0. It is what makes P_t positivity-preserving (P_t f ≥ 0 if f ≥ 0) and a contraction in sup norm.
 :::
 
 ## Stationarity and reversibility
