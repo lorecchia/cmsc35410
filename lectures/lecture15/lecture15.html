@@ -430,13 +430,14 @@ CMSC 35410 · Spectral Methods for Machine Learning and Network Analysis
 <h2>Diffusion generators</h2>
 <p>For the SDE <span class="math inline">\(\ dX_t=b(X_t)\,dt+\sigma(X_t)\,dW_t\)</span>, Itô’s formula gives the generator <span class="math display">\[\mathcal Af=b\cdot\nabla f+\tfrac12\operatorname{tr}\big(\sigma\sigma^\top\nabla^2f\big).\]</span></p>
 <ul>
+<li><strong>Why:</strong> take <span class="math inline">\(\mathbb E_x\)</span> in Itô’s formula. The <span class="math inline">\(dW\)</span> integral has mean zero (non-anticipating integrand, independent mean-zero increments), so <span class="math inline">\(\ \frac{P_tf(x)-f(x)}t=\frac1t\,\mathbb E_x\!\int_0^t\mathcal Af(X_s)\,ds\to\mathcal Af(x)\)</span>.</li>
 <li><strong>Drift</strong> <span class="math inline">\(b\)</span>: first-order term (transport). <strong>Diffusion matrix</strong> <span class="math inline">\(a=\sigma\sigma^\top\)</span>: second-order term.</li>
 <li>With <span class="math inline">\(\sigma=\sqrt2\,I\)</span>: <span class="math inline">\(\ \mathcal Af=\Delta f+b\cdot\nabla f\)</span>. <strong>Langevin:</strong> <span class="math inline">\(\ \mathcal Af=\Delta f-\nabla U\cdot\nabla f\)</span>. OU: <span class="math inline">\(\ f''-xf'\)</span>; double well: <span class="math inline">\(\ f''-4x(x^2-1)f'\)</span>.</li>
 <li><strong>Graph analogue:</strong> <span class="math inline">\(\mathcal A=P-I\)</span>, i.e.&nbsp;<span class="math inline">\(\mathcal Af(x)=\sum_yP(x,y)\big(f(y)-f(x)\big)\)</span>: the average change of <span class="math inline">\(f\)</span> over one jump.</li>
 <li><strong>Local vs.&nbsp;non-local:</strong> diffusion generators are <strong>differential operators</strong> (paths are continuous); graph generators average over neighbours (paths jump). Both are <strong>Markov generators</strong>: <span class="math inline">\(\mathcal A1=0\)</span> and the <strong>maximum principle</strong> (<span class="math inline">\(f\)</span> maximal at <span class="math inline">\(x\)</span> <span class="math inline">\(\Rightarrow\)</span> <span class="math inline">\(\mathcal Af(x)\le0\)</span>).</li>
 </ul>
 <aside class="notes">
-<p>~3 min. Maximum principle: at a maximum, ∇f = 0 and ∇²f ⪯ 0, so tr(a ∇²f) ≤ 0; on a graph, every term f(y) − f(x) ≤ 0. It is what makes P_t positivity-preserving (P_t f ≥ 0 if f ≥ 0) and a contraction in sup norm.</p>
+<p>~3 min. Why the dW term drops: in the left-endpoint sums Σ g(X_{t_k}) ΔW_k, g(X_{t_k}) is F_{t_k}-measurable and ΔW_k is independent of F_{t_k} with mean 0, so each term has mean 0 (true martingale if E∫|σᵀ∇f|² ds &lt; ∞, e.g.&nbsp;f ∈ C_c²). Pathwise the noise term is the larger one (size √t vs t); it disappears only after averaging. The limit uses path continuity and continuity of Af. Maximum principle: at a maximum, ∇f = 0 and ∇²f ⪯ 0, so tr(a ∇²f) ≤ 0; on a graph, every term f(y) − f(x) ≤ 0. It is what makes P_t positivity-preserving (P_t f ≥ 0 if f ≥ 0) and a contraction in sup norm.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
