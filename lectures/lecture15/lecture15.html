@@ -477,6 +477,30 @@ CMSC 35410 · Spectral Methods for Machine Learning and Network Analysis
           display:block!important;
       }</style></aside>
 </section>
+<section class="slide level2 smaller">
+<h2>Why the carré du champ?</h2>
+<p>The generator is the <strong>mean</strong> rate of change of <span class="math inline">\(f(X_t)\)</span>. The carré du champ is its <strong>mean-square</strong> rate: how strongly <span class="math inline">\(f(X_t)\)</span> fluctuates.</p>
+<ul>
+<li><strong>Short-time variance.</strong> Use <span class="math inline">\(P_tg=g+t\,\mathcal Ag+o(t)\)</span> for <span class="math inline">\(g=f^2\)</span> and <span class="math inline">\(g=f\)</span>: <span class="math display">\[\mathbb E_x\big(f(X_t)-f(x)\big)^2=P_t(f^2)-2fP_tf+f^2=t\,\big(\mathcal A(f^2)-2f\,\mathcal Af\big)(x)+o(t)=:2t\,\Gamma(f)(x)+o(t).\]</span></li>
+<li><strong>The term that dropped out of the generator.</strong> The martingale part of <span class="math inline">\(f(X_t)\)</span> has mean zero but <strong>not</strong> zero square. Langevin: <span class="math inline">\(dM^f=\sqrt2\,\nabla f\cdot dW\)</span>, so <span class="math inline">\(\ d\langle M^f\rangle_t=2|\nabla f|^2(X_t)\,dt\)</span>, i.e.&nbsp;<span class="math inline">\(\Gamma(f)=|\nabla f|^2\)</span>.</li>
+<li><strong>Blind to the drift.</strong> First-order operators obey Leibniz, <span class="math inline">\(\ b\cdot\nabla(fg)=f\,b\cdot\nabla g+g\,b\cdot\nabla f\)</span>, so they cancel in <span class="math inline">\(\Gamma\)</span>. <span class="math inline">\(\Gamma\)</span> measures how far <span class="math inline">\(\mathcal A\)</span> is from a derivation. For <span class="math inline">\(\Delta\)</span> it is <span class="math inline">\(|\nabla f|^2\)</span>, the “square of the field” <span class="math inline">\(\nabla f\)</span>. Hence the name.</li>
+<li><strong>Graphs.</strong> In time <span class="math inline">\(t\)</span> the walk jumps with probability <span class="math inline">\(\approx t\)</span>, so <span class="math inline">\(\ \frac1{2t}\mathbb E_x\big(f(X_t)-f(x)\big)^2\to\frac12\sum_yP(x,y)\big(f(y)-f(x)\big)^2\)</span>, the energy of the edges at <span class="math inline">\(x\)</span>.</li>
+<li><strong>Why we want it: a local energy density, built from <span class="math inline">\(\mathcal A\)</span> alone.</strong> Stationarity gives <span class="math inline">\(\int\mathcal A(f^2)\,d\pi=0\)</span>, so <span class="math inline">\(\ \int\Gamma(f)\,d\pi=-\int f\,\mathcal Af\,d\pi\)</span>. And <span class="math inline">\(\ \frac{d}{dt}\operatorname{Var}_\pi(P_tf)=2\int P_tf\,\mathcal AP_tf\,d\pi=-2\int\Gamma(P_tf)\,d\pi\)</span>, so variance is dissipated wherever <span class="math inline">\(\Gamma(P_tf)\)</span> is large.</li>
+</ul>
+<aside class="notes">
+<p>~4 min. The main message: generator = first moment of the increment of f(X_t), Γ = second moment (per unit time, halved). The short-time computation uses only P_t g = g + t𝒜g + o(t), so it works for any Markov process: graphs, diffusions, jump processes. Itô view: f(X_t) = f(X_0) + ∫𝒜f ds + M^f_t, and E(M^f_t)² = E⟨M^f⟩_t = 2E∫Γ(f)(X_s) ds, so Γ is exactly the size of the noise we threw away when computing 𝒜. For a general diffusion matrix, see Exercise 1. The factor ½ is a convention that makes Γ(f) = |∇f|² for 𝒜 = Δ. The variance identity is the continuum version of the χ²-decay computation in Lectures 3–4, and it leads straight to Poincaré on the next slide: if λVar ≤ ∫Γ dπ then Var_π(P_t f) ≤ e^{−2λt} Var_π f.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
 <section class="slide level2">
 <h2>The carré du champ and the Dirichlet form</h2>
 <div class="defn">
