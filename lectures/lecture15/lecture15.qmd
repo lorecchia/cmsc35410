@@ -189,6 +189,21 @@ $$\mathcal A\ \text{is reversible for}\ \pi\iff b=-\nabla U:\qquad dX_t=-\nabla 
 ~5 min. With b = −∇U the symmetric form is ∫g 𝒜f dπ = −∫∇g·∇f dπ, manifestly symmetric. Brownian argument: the limit uses dominated convergence (P_x(X_t ∈ K) ≤ 1 and → 0 pointwise), so π(K) = 0 for every bounded K, hence π = 0. The density e^{−U} needs U to grow at infinity: Z < ∞ for OU and the double well, Z = ∞ for U = 0 (and for any U that grows too slowly, e.g. U = ½ log(1 + |x|²) in d = 1). Conversely, symmetry for all f, g forces (b + ∇U)·∇f to integrate to zero against every g, so b = −∇U. Non-reversible drifts with the same π exist (b = −∇U + c with div(c e^{−U}) = 0); they can mix faster, a theme for Lecture 16.
 :::
 
+## Why the carré du champ? {.smaller}
+
+The generator is the **mean** rate of change of $f(X_t)$. The carré du champ is its **mean-square** rate: how strongly $f(X_t)$ fluctuates.
+
+- **Short-time variance.** Use $P_tg=g+t\,\mathcal Ag+o(t)$ for $g=f^2$ and $g=f$:
+$$\mathbb E_x\big(f(X_t)-f(x)\big)^2=P_t(f^2)-2fP_tf+f^2=t\,\big(\mathcal A(f^2)-2f\,\mathcal Af\big)(x)+o(t)=:2t\,\Gamma(f)(x)+o(t).$$
+- **The term that dropped out of the generator.** The martingale part of $f(X_t)$ has mean zero but **not** zero square. Langevin: $dM^f=\sqrt2\,\nabla f\cdot dW$, so $\ d\langle M^f\rangle_t=2|\nabla f|^2(X_t)\,dt$, i.e. $\Gamma(f)=|\nabla f|^2$.
+- **Blind to the drift.** First-order operators obey Leibniz, $\ b\cdot\nabla(fg)=f\,b\cdot\nabla g+g\,b\cdot\nabla f$, so they cancel in $\Gamma$. $\Gamma$ measures how far $\mathcal A$ is from a derivation. For $\Delta$ it is $|\nabla f|^2$, the "square of the field" $\nabla f$. Hence the name.
+- **Graphs.** In time $t$ the walk jumps with probability $\approx t$, so $\ \frac1{2t}\mathbb E_x\big(f(X_t)-f(x)\big)^2\to\frac12\sum_yP(x,y)\big(f(y)-f(x)\big)^2$, the energy of the edges at $x$.
+- **Why we want it: a local energy density, built from $\mathcal A$ alone.** Stationarity gives $\int\mathcal A(f^2)\,d\pi=0$, so $\ \int\Gamma(f)\,d\pi=-\int f\,\mathcal Af\,d\pi$. And $\ \frac{d}{dt}\operatorname{Var}_\pi(P_tf)=2\int P_tf\,\mathcal AP_tf\,d\pi=-2\int\Gamma(P_tf)\,d\pi$, so variance is dissipated wherever $\Gamma(P_tf)$ is large.
+
+::: notes
+~4 min. The main message: generator = first moment of the increment of f(X_t), Γ = second moment (per unit time, halved). The short-time computation uses only P_t g = g + t𝒜g + o(t), so it works for any Markov process: graphs, diffusions, jump processes. Itô view: f(X_t) = f(X_0) + ∫𝒜f ds + M^f_t, and E(M^f_t)² = E⟨M^f⟩_t = 2E∫Γ(f)(X_s) ds, so Γ is exactly the size of the noise we threw away when computing 𝒜. For a general diffusion matrix, see Exercise 1. The factor ½ is a convention that makes Γ(f) = |∇f|² for 𝒜 = Δ. The variance identity is the continuum version of the χ²-decay computation in Lectures 3–4, and it leads straight to Poincaré on the next slide: if λVar ≤ ∫Γ dπ then Var_π(P_t f) ≤ e^{−2λt} Var_π f.
+:::
+
 ## The carré du champ and the Dirichlet form
 
 ::: {.defn}
