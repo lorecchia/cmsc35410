@@ -2,3 +2,8 @@
 **/*.quarto_ipynb
 /_site/
 __pycache__/
+
+# Claude lecture-review agents (local only)
+/.claude/
+/course-context.md
+/reviews/
